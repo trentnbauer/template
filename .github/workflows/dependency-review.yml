@@ -25,6 +25,9 @@ permissions:
 
 jobs:
   dependency-review:
+    # GitHub only offers dependency review on public repositories, or private ones with GitHub Code Security;
+    # on any other private repository its API answers 403. Skipped there (a skipped job does not block a required check).
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - name: 'Checkout repository'
