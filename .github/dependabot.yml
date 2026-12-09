@@ -1,0 +1,35 @@
+# Weekly update checks. Minor and patch updates come as one grouped PR per ecosystem; majors stay separate,
+# because they need a real image build and the smoke test, not only the unit tests.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["release: fix"]
+    groups:
+      npm-minor-and-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Stays on the Node major the container runs (node:22).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["release: fix"]
+    ignore:
+      # Node majors are moved by hand, to an LTS, once native modules ship prebuilt binaries for it.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["release: none"]
+    groups:
+      actions-minor-and-patch:
+        update-types: ["minor", "patch"]
