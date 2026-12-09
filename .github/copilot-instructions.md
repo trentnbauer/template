@@ -1,0 +1,1 @@
+Follow [AGENTS.md](../AGENTS.md) at the repository root: it is the one set of instructions for every coding agent. Before changing anything, also read [TEMPLATE.md](../TEMPLATE.md) (the shared platform: releases, theme switch, env file export, secret key, Pages demo, security integrations) and, for any UI change, [DESIGN.md](../DESIGN.md).
