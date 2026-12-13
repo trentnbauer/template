@@ -36,7 +36,7 @@ Everything the template repository should contain, gathered from QueueUp, Frames
 | `generate-changelog.sh` → "What's new" | QueueUp | Gives each entry the version it shipped in. |
 | `dependabot.yml` | Frames + QueueUp | `release: fix` for app/Docker updates, `release: none` for Actions; minor/patch updates grouped into one PR; Node majors ignored. |
 | `pull_request_template.md` | Frames | Stack-neutral: what changed / release label / checked / not checked. |
-| Issue forms: bug, feature, `config.yml` | QueueUp | Security reports are routed to private advisories. |
+| Issue forms: bug, feature, `config.yml` | QueueUp | Security reports are routed to private advisories. Each app adds its own forms for the requests its users will make, so they can suggest as well as report: for example, Garage's "Request a reminder template". |
 | `SECURITY.md` | Frames | Private advisories; best-effort 7 / 14 / 30 days; latest release only. |
 | `AGENTS.md` + pointers `CLAUDE.md` (`@AGENTS.md`), `GEMINI.md`, `.github/copilot-instructions.md` | Ordarr's `@AGENTS.md` pattern | Done. One rule file for Codex, Claude Code, Gemini CLI, Copilot and Cursor; it sends agents to TEMPLATE.md and DESIGN.md. Rules in §6. |
 | `CONTRIBUTING.md`, `docs/decisions.md` | Ordarr | |

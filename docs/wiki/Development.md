@@ -21,3 +21,4 @@ GitHub copies the files but not the settings. Once, after *Use this template*:
 6. **Pages**: Settings → Pages → Source: **GitHub Actions**, for the demo.
 7. **Packages**: after the first release, make the `ghcr.io` package public if people should pull it without signing in.
 8. Create the wiki's first page by hand once (GitHub needs it before the *Publish wiki* workflow can push).
+9. **Issue forms**: the bug report and feature request in `.github/ISSUE_TEMPLATE/` fit every app. Add a form for each kind of suggestion this app's users will make (for example, Garage's *Request a reminder template*), asking for what you'd need to add it.
