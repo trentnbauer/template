@@ -147,7 +147,7 @@ Storage contract for these modules: three small interfaces (user store, secret s
 
 ## 6. Working rules (CLAUDE.md / AGENTS.md)
 
-- **README stays very simple.** Name, one sentence, demo and wiki links, a three-command quick start. Nothing else: settings, security, setup steps, screenshots and troubleshooting all go in the wiki. Done in `README.md`.
+- **README stays very simple.** Name, one sentence, demo and wiki links, a three-command quick start, and 3 to 5 screenshots of the home page and the most-used screens (never rare ones such as onboarding), kept in `docs/screenshots/`. Nothing else: settings, security, setup steps and troubleshooting all go in the wiki. Done in `README.md`.
 
 - PRs ready for review, squash auto-merge, exactly one release label, PR title written as the changelog line.
 - Wiki in `docs/wiki/`, updated in the same PR; never edit the wiki directly.
