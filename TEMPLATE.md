@@ -9,9 +9,10 @@ Everything the template repository should contain, gathered from QueueUp, Frames
 - §2 container: Dockerfile, hardened `compose.yaml` with health checks, `.env.example` (including `APP_SECRET_KEY`), and the CI smoke test. QueueUp's `docker-boot-test.yml` is covered by `scripts/smoke.sh` in `ci.yml`.
 - The wiki skeleton.
 - A minimal Node server (`/healthz` and one page) so all of the above runs.
+- Translation-ready text (§3 *Multiple languages*): `lib/i18n.ts`, the catalogue `lib/locales/en.json` and its test, and each request answered in its browser's language.
 
 **Still to build:**
-- the web app skeleton with the theme switch (§3);
+- the web app skeleton with the theme switch and the language picker (§3);
 - the env file export and settings resolver (§3);
 - secret encryption (§4);
 - the Pages demo (§3a);
@@ -63,6 +64,16 @@ Everything the template repository should contain, gathered from QueueUp, Frames
   - The saved theme is applied by a small inline script before the first paint, so the page never flashes the wrong theme.
   - All colours come from CSS tokens in `DESIGN.md`. Every UI change is checked in both themes.
   - Source: Frames (`theme.js`, `App-settings.md`).
+- **Multiple languages.** Required in every app. Source: Garage (`web/src/lib/i18n.ts`, wiki *Translating*). In the template now: `lib/i18n.ts`, shared by the server and the web app.
+  - **English text is the key.** Every word a person sees goes through `tl()`: `tl('Saved')`, or `tl('{n} items', { n })` with values. Whole sentences with placeholders, never pieced together with `+`, because word order differs between languages.
+  - **A language is one file:** `lib/locales/xx.json`, mapping each English text to its translation. Adding it to `LANGS` and `DICTS` in `lib/i18n.ts` is the only code change. A missing key falls back to English.
+  - **The catalogue** `lib/locales/en.json` is generated: `npm run i18n` collects every `tl('…')` / `tx('…')` literal and every server `{ error: '…' }` answer. A test fails when it's out of date, or when a language file is missing a key or drops a `{placeholder}`.
+  - **The server answers in each reader's language.** Requests use the person's saved choice, else the browser's `Accept-Language`. Emails and notifications use the recipient's, with `inLang()`. The language follows a request across awaits via `AsyncLocalStorage`.
+  - **Saved text stays English:** activity-log entries and stored errors are written with `tx()` and shown with `tlog()`, which translates them, values and all. The same goes for stored values like statuses: they're shown with `tl(value)`.
+  - **Server errors** are sent as `{ error: 'Plain English.' }` and translated by the one `send()` helper with `tlog()`. A thrown error a person will see is written `new Error(tx('No API at {address}.', { address }))`.
+  - **Dates, numbers and money** use the reader's locale (`locale()`, e.g. `en-AU` keeps day/month) through `Intl`, never hand-built formats.
+  - **The web app** adds a Language picker in Settings next to the theme switch (the choice is saved in the browser and on the account), and a test that fails on bare text in `.tsx` markup or bare `title` / `aria-label` / `placeholder` / `alt` attributes (Garage's `i18n.test.ts` *screens put their text through tl()*).
+  - AI prompts stay in English; the app tells the model which language to answer in.
 - **Running config → env file export.** Required in every app. Source: Frames (`Env-file.md`, `envConfig`), with Reportarr's "Download .env".
   - **Settings → Env file** (admins only) shows every variable the running config would produce, with its status: *same*, *different from the app*, *saved in the app only*, *set in the environment only*. Secret values are never shown, only whether they are set.
   - **Download `__app__.env`** builds the file fresh from the saved settings, secrets included, and never stores it on disk.
@@ -162,6 +173,6 @@ Storage contract for these modules: three small interfaces (user store, secret s
 - **DropLink:** Pages demo, ruleset, release labels and pipeline, Dependabot, SECURITY.md, theme switch, env export, secret key (if it ever stores secrets).
 - **Reportarr:** Pages demo, *Release label* check and pipeline, Dependabot, SECURITY.md, theme switch (if missing), its "Download .env" brought up to the §3 export, secret key.
 - **Ordarr:** Pages demo (its server-rendered HTMX UI needs a static-export approach instead of a Vite build), real `dependabot.yml` and `SECURITY.md` (both are GitHub's stubs), env export, theme switch.
-- **Garage:** CI `test` job required in its ruleset, Dependabot, theme switch, env export (it has the env-wins half), secret key, remove `docker-publish-trigger.md`.
+- **Garage:** CI `test` job required in its ruleset (the *Checks* workflow's `tests` job), Dependabot, theme switch, env export (it has the env-wins half), secret key, remove `docker-publish-trigger.md`.
 - **QueueUp:** env export (it has the resolver), secret key separate from `SESSION_SECRET`, Code Quality rule in its ruleset.
 - **Frames:** its wiki moved from `docs/` to `docs/wiki/`; `FRAMES_SECRET_KEY` kept as an alias of the shared name.
