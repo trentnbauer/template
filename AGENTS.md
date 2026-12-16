@@ -49,6 +49,7 @@ All of these, not a subset:
 - **Every container has a health check:** the app's image (`HEALTHCHECK` on `/healthz`) and every service in every compose file, sidecars included (CrowdSec, fail2ban, cloudflared). `/healthz` is never behind sign-in or any blocking. CI's smoke test waits for Docker to report the container *healthy*, so a missing or broken check fails the build.
 
 - **Settings:** the environment wins over saved settings. Fields set by the environment show as locked in the UI. Every server setting appears in the env file export (TEMPLATE.md §3).
+- **Every word a person sees goes through `tl()`**, written as a whole English sentence with `{placeholders}`, never joined with `+`. Text that is saved (logs, stored errors) is written with `tx()` and shown with `tlog()`. After changing text, run `npm run i18n` to update `lib/locales/en.json`; the tests fail until you do. See the wiki's *Translating* page.
 - **On/off variables** are written `true` / `false`, and read with `envBool`.
 - **Secrets are write-only:**
   - encrypted with `APP_SECRET_KEY`;

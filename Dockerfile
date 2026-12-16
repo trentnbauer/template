@@ -7,6 +7,7 @@ COPY package.json ./
 # RUN --mount=type=secret,id=extra_ca \
 #     if [ -f /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; \
 #     npm ci --omit=dev
+COPY lib ./lib
 COPY server ./server
 # The app runs as the unprivileged "node" user, so it must own the data folders (a fresh named volume copies this ownership).
 RUN mkdir -p /data /backups && chown node:node /data /backups && chmod 0700 /backups
