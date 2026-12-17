@@ -57,6 +57,12 @@ All of these, not a subset:
   - nothing credential-shaped in tests or docs, not even a fake one (GitGuardian scans every PR). Build such values at run time.
 - **Input from the network is validated where it enters.** A request body must be a plain JSON object. Code run from a timer never throws.
 - **Every security feature has a way back in:** a `*_DISABLE=true` switch. An admin can never block their own address. A feature lets people through when its service can't be reached, unless the admin chose otherwise.
+- **A security integration is only done when the whole loop is proven against the real service, in CI.** CrowdSec, fail2ban, Turnstile and the Cloudflare tunnel are not finished because the app talks to a stand-in correctly. Garage shipped a CrowdSec integration whose engine read no data and whose machine login was never created, and nobody noticed for 48 hours. So, for each one:
+  - **A real-service test runs on every pull request** (for example `docker/crowdsec/test.sh`, a job in `ci.yml`). It starts the real container the way the compose file does, makes the app's own output reach it, and checks the outcome: the event was read, the ban or block happened, and the app enforces it. Check that the test fails when the wiring is broken.
+  - **Everything the sidecar needs ships in the app image or is created by the stack.** Never tell users to bind-mount files from the repository: they only have the compose file. Credentials (machine logins, keys) are created by the stack on first start and handed over in a shared volume.
+  - **A feature that depends on the integration is off, and says why, until the integration works.** Example: a setting that is only safe when bans can happen cannot be turned on without a working ban path.
+  - **Admin shows whether data is flowing** (last event logged, engine answering, last action it took), not only whether the settings are filled in.
+  - **Docs and README claim only what is tested.** If the real-service test doesn't exist yet, say "untested" in the wiki and in the pull request.
 - **Public routes** (no sign-in) are a short fixed list, shared with the Cloudflare Access bypass. Add to it with care and a test.
 - **Never commit** `.env`, a database or user data.
 - **External services:** use the real API in production; mocks only in tests and the demo. Say clearly what was tested only against a stand-in and not a live service.

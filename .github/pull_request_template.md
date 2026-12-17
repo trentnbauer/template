@@ -11,5 +11,6 @@
 - [ ] Tests and build pass
 - [ ] Tried in the running app, in both themes
 - [ ] Wiki, `.env.example`, compose files and the env export updated if a setting changed
+- [ ] If a security integration changed (CrowdSec, fail2ban, Turnstile, tunnel): its real-service test ran and passed, or it is listed below as not checked
 
 ## Not checked / known gaps
