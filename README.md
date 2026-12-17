@@ -13,3 +13,7 @@ docker compose up -d
 ```
 
 Then open http://localhost:__PORT__.
+
+## Screenshots
+
+<!-- 3 to 5 screenshots of the home page and the most-used screens, from docs/screenshots/ (see AGENTS.md). -->

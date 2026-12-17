@@ -37,7 +37,8 @@ All of these, not a subset:
 ## Documentation
 
 - The wiki is published from `docs/wiki/` on every merge to `main`, replacing the wiki's contents. Update the relevant page in the same pull request; add new pages to `Home.md` and `_Sidebar.md`. Never edit the wiki on GitHub.
-- **Keep `README.md` very simple:** the name, one sentence, the demo and wiki links, and the three-command quick start. Don't add sections, badges, feature lists, screenshots, settings or troubleshooting: those go in the wiki. Change the README only if the name, the sentence, the links or the quick start change.
+- **Keep `README.md` very simple:** the name, one sentence, the demo and wiki links, the three-command quick start, and 3 to 5 screenshots. Don't add sections, badges, feature lists, settings or troubleshooting: those go in the wiki. Change the README only if the name, the sentence, the links, the quick start or the screenshots change.
+- **README screenshots** show the home page and the screens people use most often, never rare ones such as onboarding, sign-in or setup. Take them from the Pages demo, keep them in `docs/screenshots/`, and retake any that a UI change makes out of date.
 - A new or changed environment variable is added to all of these in the same pull request:
   - the wiki's *Environment variables* page;
   - `.env.example`;
