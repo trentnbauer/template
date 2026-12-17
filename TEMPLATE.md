@@ -154,6 +154,12 @@ Each one has a `*_DISABLE=true` way back in, an admin can never block their own 
 | **User accounts → Access sync** | Garage `allowSync` + Frames | Users are the source of truth: adding, re-emailing or removing a user resyncs the Access policy. Updates run one at a time in a queue. An empty list is never applied. `ACCESS_EMAILS` wins on restart. The app checks the `Cf-Access-Jwt-Assertion` header itself and fails closed. One shared public-paths list for both the Access bypass and the server gate. Access is registered as a sign-in provider. |
 | Wiki pages | Frames/Garage/QueueUp | Cloudflare-tunnel, CrowdSec, Fail2Ban, Turnstile, Security, including the Cloudflare token permissions. |
 
+**Done means proven, not wired.** An integration in this table counts as done only when:
+- a real-service test runs in CI on every pull request: it starts the real engine or container as the compose file does, feeds it what the app emits, and checks the read, the ban and the app's enforcement (and fails when the wiring is broken);
+- the overlay needs nothing from the repository on the user's machine: its files ship in the image or a shared volume, and its credentials are created by the stack on first start;
+- anything that depends on it stays off, with a reason shown, while it can't work;
+- Admin shows liveness (last event, engine answering, last action), so "no data" is seen in minutes, not days.
+
 Storage contract for these modules: three small interfaces (user store, secret store, settings store) that each app implements against its own database.
 
 ## 6. Working rules (CLAUDE.md / AGENTS.md)
