@@ -62,6 +62,7 @@ All of these, not a subset:
   - **A real-service test runs on every pull request** (for example `docker/crowdsec/test.sh`, a job in `ci.yml`). It starts the real container the way the compose file does, makes the app's own output reach it, and checks the outcome: the event was read, the ban or block happened, and the app enforces it. Check that the test fails when the wiring is broken.
   - **Everything the sidecar needs ships in the app image or is created by the stack.** Never tell users to bind-mount files from the repository: they only have the compose file. Credentials (machine logins, keys) are created by the stack on first start and handed over in a shared volume.
   - **A feature that depends on the integration is off, and says why, until the integration works.** Example: a setting that is only safe when bans can happen cannot be turned on without a working ban path.
+  - **CrowdSec specifics are in TEMPLATE.md §5**: versioned `User-Agent`, a machine login the stack creates, a fixed entrypoint that runs the start script from the shared volume, and the real-engine test.
   - **Admin shows whether data is flowing** (last event logged, engine answering, last action it took), not only whether the settings are filled in.
   - **Docs and README claim only what is tested.** If the real-service test doesn't exist yet, say "untested" in the wiki and in the pull request.
 - **Public routes** (no sign-in) are a short fixed list, shared with the Cloudflare Access bypass. Add to it with care and a test.

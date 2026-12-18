@@ -154,6 +154,17 @@ Each one has a `*_DISABLE=true` way back in, an admin can never block their own 
 | **User accounts → Access sync** | Garage `allowSync` + Frames | Users are the source of truth: adding, re-emailing or removing a user resyncs the Access policy. Updates run one at a time in a queue. An empty list is never applied. `ACCESS_EMAILS` wins on restart. The app checks the `Cf-Access-Jwt-Assertion` header itself and fails closed. One shared public-paths list for both the Access bypass and the server gate. Access is registered as a sign-in provider. |
 | Wiki pages | Frames/Garage/QueueUp | Cloudflare-tunnel, CrowdSec, Fail2Ban, Turnstile, Security, including the Cloudflare token permissions. |
 
+**CrowdSec and fail2ban: what Garage learned the hard way.** Build these in from the start:
+- **One or the other, never both.** The Admin page has a Turnstile card on its own at the top, then a single choice between CrowdSec and fail2ban.
+- **A versioned `User-Agent` on every CrowdSec request** (`<app>/<version>`). CrowdSec answers 401 to a machine login without one, even with the right password; the default `node` fails.
+- **The machine login is created by the stack, not by the user.** The engine's start script makes a random password on first start, registers the machine with `cscli machines add <app> --password … --force`, and writes `machine.json` (mode 0600, owned by the app's uid) to the shared volume. The app reads it when nothing else is set; anything saved in Admin or the environment wins.
+- **The compose file holds no CrowdSec setup.** The `crowdsec` service uses the stock image with a fixed entrypoint that runs `start.sh` from the shared volume. The app's own image copies the config files and `start.sh` into that volume at every start, so changes ship with the app and nobody edits compose again. No bind mounts from the repository, and no second image to maintain.
+- **Start order:** the engine waits for the app to be healthy (`depends_on: condition: service_healthy`), because the app creates the log file and CrowdSec only reads a file that exists, and only lines added after it opens it.
+- **Anything that depends on bans stays off until a ban is possible**, and Admin says why.
+- **Admin shows liveness:** the last logged failure, the engine answering, the last alert the scenario raised.
+- **The container log says what is happening in plain lines** (`connected to CrowdSec …; machine login works, so bans are on`, `waiting for CrowdSec (it starts after Garage)`, sign-ins, blocks, tunnel starting, connected, crashed and restarting), so the first thing an operator reads is true.
+- **The real-engine test** (`docker/crowdsec/test.sh`, a CI job): starts the stock image with the start script, feeds the app's log format, retries until the engine has opened the file, checks a ban for repeated failures and none for one, and logs in with the app's own client. Run it against a broken setup once to see it fail.
+
 **Done means proven, not wired.** An integration in this table counts as done only when:
 - a real-service test runs in CI on every pull request: it starts the real engine or container as the compose file does, feeds it what the app emits, and checks the read, the ban and the app's enforcement (and fails when the wiring is broken);
 - the overlay needs nothing from the repository on the user's machine: its files ship in the image or a shared volume, and its credentials are created by the stack on first start;
